@@ -1,0 +1,737 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoopla New Homes Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 24px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 16px;
+        }
+
+        .status-badge.connected {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #22c55e;
+        }
+
+        .status-badge.disconnected {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #ef4444;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: #22c55e;
+        }
+
+        .status-dot.disconnected {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 24px;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .card-header .icon {
+            font-size: 24px;
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 16px 18px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: #475569;
+        }
+
+        /* Button */
+        .btn {
+            padding: 18px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+            color: #0f172a;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            color: #94a3b8;
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(148, 163, 184, 0.5);
+            background: rgba(148, 163, 184, 0.1);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 16px;
+        }
+
+        /* Status */
+        .search-info {
+            margin-top: 20px;
+            padding: 16px 20px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #64748b;
+            display: none;
+        }
+
+        .search-info.show {
+            display: block;
+        }
+
+        .search-info .highlight {
+            color: #38bdf8;
+        }
+
+        .alert {
+            margin-top: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert.show {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .alert.warning {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: #fbbf24;
+        }
+
+        .alert.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        /* Results */
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .results-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            color: #64748b;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+
+        .results-grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        /* Property Card */
+        .property-card {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+        }
+
+        .property-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            transform: translateX(8px);
+            box-shadow: -6px 0 30px rgba(56, 189, 248, 0.15);
+        }
+
+        .property-info {
+            flex: 1;
+        }
+
+        .property-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #f1f5f9;
+            margin-bottom: 8px;
+        }
+
+        .property-address {
+            font-size: 14px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .property-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .property-tag {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #64748b;
+            background: rgba(30, 41, 59, 0.8);
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .property-price-box {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .property-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 24px;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .property-link {
+            color: #818cf8;
+            font-size: 14px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .property-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #94a3b8;
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Loading */
+        .loading-state {
+            text-align: center;
+            padding: 80px 40px;
+        }
+
+        .loading-spinner {
+            font-size: 64px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+
+            .form-grid,
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .property-card {
+                grid-template-columns: 1fr;
+            }
+
+            .property-price-box {
+                text-align: left;
+                margin-top: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="status-badge" id="statusBadge">
+                <span class="status-dot" id="statusDot"></span>
+                <span id="statusText">Checking connection...</span>
+            </div>
+            <h1>Zoopla New Homes</h1>
+            <p>POWERED BY BRIGHT DATA</p>
+        </header>
+
+        <!-- Search Form -->
+        <div class="card">
+            <div class="card-header">
+                <span class="icon">🏠</span>
+                <h2>Search New Homes</h2>
+            </div>
+
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>Postcode *</label>
+                    <input type="text" id="postcode" placeholder="e.g., G1 1AA, SW1A, E14, M1">
+                </div>
+                <div class="input-group">
+                    <label>Radius</label>
+                    <select id="radius" aria-label="Search radius">
+                        <option value="0">This area only</option>
+                        <option value="0.5">½ mile</option>
+                        <option value="1" selected>1 mile</option>
+                        <option value="3">3 miles</option>
+                        <option value="5">5 miles</option>
+                        <option value="10">10 miles</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid-3">
+                <div class="input-group">
+                    <label>Min Price</label>
+                    <select id="minPrice" aria-label="Minimum price">
+                        <option value="">No minimum</option>
+                        <option value="100000">£100,000</option>
+                        <option value="150000">£150,000</option>
+                        <option value="200000">£200,000</option>
+                        <option value="250000">£250,000</option>
+                        <option value="300000">£300,000</option>
+                        <option value="400000">£400,000</option>
+                        <option value="500000">£500,000</option>
+                        <option value="750000">£750,000</option>
+                        <option value="1000000">£1,000,000</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Max Price</label>
+                    <select id="maxPrice" aria-label="Maximum price">
+                        <option value="">No maximum</option>
+                        <option value="200000">£200,000</option>
+                        <option value="300000">£300,000</option>
+                        <option value="400000">£400,000</option>
+                        <option value="500000">£500,000</option>
+                        <option value="750000">£750,000</option>
+                        <option value="1000000">£1,000,000</option>
+                        <option value="1500000">£1,500,000</option>
+                        <option value="2000000">£2,000,000</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Bedrooms</label>
+                    <select id="bedrooms" aria-label="Number of bedrooms">
+                        <option value="">Any</option>
+                        <option value="1">1+ beds</option>
+                        <option value="2">2+ beds</option>
+                        <option value="3">3+ beds</option>
+                        <option value="4">4+ beds</option>
+                        <option value="5">5+ beds</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="btn-row">
+                <button class="btn btn-primary" id="searchBtn" onclick="searchProperties()">
+                    🔍 Search Properties
+                </button>
+            </div>
+
+            <div class="search-info" id="searchInfo">
+                <span>📍 Searching: <span class="highlight" id="searchPostcode"></span></span>
+                <span style="margin-left: 16px;">🔗 <span id="searchUrl"></span></span>
+            </div>
+
+            <div class="alert" id="alertBox"></div>
+        </div>
+
+        <!-- Results -->
+        <div class="card">
+            <div class="results-header">
+                <div class="card-header" style="margin-bottom: 0;">
+                    <span class="icon">📋</span>
+                    <h2>Results</h2>
+                </div>
+                <div class="results-count" id="resultsCount">0 properties</div>
+            </div>
+
+            <div id="resultsContainer">
+                <div class="empty-state">
+                    <div class="icon">🔍</div>
+                    <h3>Search for new homes</h3>
+                    <p>Enter a UK postcode and click Search to find properties</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+
+        // Check server connection on load
+        async function checkConnection() {
+            try {
+                const res = await fetch(`${API_URL}/api/health`);
+                const data = await res.json();
+
+                const badge = document.getElementById('statusBadge');
+                const dot = document.getElementById('statusDot');
+                const text = document.getElementById('statusText');
+
+                if (data.apiConfigured) {
+                    badge.className = 'status-badge connected';
+                    dot.className = 'status-dot connected';
+                    text.textContent = 'BRIGHT DATA CONNECTED';
+                } else {
+                    badge.className = 'status-badge disconnected';
+                    dot.className = 'status-dot disconnected';
+                    text.textContent = 'API KEY NOT CONFIGURED';
+                }
+            } catch (e) {
+                const badge = document.getElementById('statusBadge');
+                const dot = document.getElementById('statusDot');
+                const text = document.getElementById('statusText');
+                badge.className = 'status-badge disconnected';
+                dot.className = 'status-dot disconnected';
+                text.textContent = 'SERVER OFFLINE';
+            }
+        }
+
+        // Show alert
+        function showAlert(message, type = 'error') {
+            const alert = document.getElementById('alertBox');
+            alert.innerHTML = `<span>${type === 'error' ? '⚠️' : type === 'warning' ? '⚡' : '✅'}</span> ${message}`;
+            alert.className = `alert show ${type}`;
+        }
+
+        // Hide alert
+        function hideAlert() {
+            document.getElementById('alertBox').className = 'alert';
+        }
+
+        // Search properties
+        async function searchProperties() {
+            const postcode = document.getElementById('postcode').value.trim();
+
+            if (!postcode) {
+                showAlert('Please enter a UK postcode', 'error');
+                return;
+            }
+
+            hideAlert();
+
+            // Update UI
+            const btn = document.getElementById('searchBtn');
+            btn.disabled = true;
+            btn.innerHTML = '⏳ Searching...';
+
+            // Show search info
+            document.getElementById('searchPostcode').textContent = postcode.toUpperCase();
+            document.getElementById('searchUrl').textContent = `zoopla.co.uk/new-homes/property/${postcode.toLowerCase().replace(/\s/g, '-')}`;
+            document.getElementById('searchInfo').className = 'search-info show';
+
+            // Show loading
+            document.getElementById('resultsContainer').innerHTML = `
+                <div class="loading-state">
+                    <div class="loading-spinner">🏠</div>
+                    <h3 style="color: #94a3b8; margin-top: 16px;">Searching Zoopla...</h3>
+                    <p style="color: #64748b; font-size: 14px;">Fetching properties via Bright Data</p>
+                </div>
+            `;
+
+            try {
+                const response = await fetch(`${API_URL}/api/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        postcode,
+                        radius: document.getElementById('radius').value,
+                        minPrice: document.getElementById('minPrice').value,
+                        maxPrice: document.getElementById('maxPrice').value,
+                        bedrooms: document.getElementById('bedrooms').value
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    if (data.demo) {
+                        showAlert(data.message || 'Showing demo data - check API configuration', 'warning');
+                    } else {
+                        showAlert(`Found ${data.count} properties`, 'success');
+                    }
+                    displayResults(data.properties || []);
+                } else {
+                    showAlert(data.error || 'Search failed', 'error');
+                    displayResults([]);
+                }
+
+            } catch (err) {
+                console.error('Search error:', err);
+                showAlert('Failed to connect to server. Make sure the backend is running.', 'error');
+                displayResults([]);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🔍 Search Properties';
+            }
+        }
+
+        // Display results
+        function displayResults(properties) {
+            const container = document.getElementById('resultsContainer');
+            document.getElementById('resultsCount').textContent = `${properties.length} properties`;
+
+            if (properties.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">😕</div>
+                        <h3>No properties found</h3>
+                        <p>Try a different postcode or adjust your filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="results-grid">
+                    ${properties.map(p => `
+                        <div class="property-card" onclick="window.open('${p.link}', '_blank')">
+                            <div class="property-info">
+                                <div class="property-title">${escapeHtml(p.title)}</div>
+                                <div class="property-address">📍 ${escapeHtml(p.address)}</div>
+                                <div class="property-meta">
+                                    ${p.bedrooms ? `<span class="property-tag">🛏️ ${p.bedrooms} bed${p.bedrooms !== '1' ? 's' : ''}</span>` : ''}
+                                    ${p.bathrooms ? `<span class="property-tag">🛁 ${p.bathrooms} bath${p.bathrooms !== '1' ? 's' : ''}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="property-price-box">
+                                <div class="property-price">${escapeHtml(p.price)}</div>
+                                <a class="property-link" href="${p.link}" target="_blank" onclick="event.stopPropagation()">
+                                    View details →
+                                </a>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enter key support
+        document.getElementById('postcode').addEventListener('keypress', e => {
+            if (e.key === 'Enter') searchProperties();
+        });
+
+        // Check connection on load
+        checkConnection();
+    </script>
+</body>
+
+</html>
