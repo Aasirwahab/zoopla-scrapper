@@ -1,0 +1,111 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Property Model
+model Property {
+  id          String   @id @default(cuid())
+  zooplaId    String   @unique
+  title       String
+  price       String
+  address     String
+  bedrooms    Int?
+  bathrooms   Int?
+  image       String?
+  link        String
+  propertyType String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  savedBy     User[]   @relation("SavedProperties")
+}
+
+// Search History
+model SearchLog {
+  id           String   @id @default(cuid())
+  postcode     String
+  filters      Json?
+  resultsCount Int
+  timestamp    DateTime @default(now())
+}
+
+// NextAuth Models
+model Account {
+  id                 String  @id @default(cuid())
+  userId             String
+  type               String
+  provider           String
+  providerAccountId  String
+  refresh_token      String?  @db.Text
+  access_token       String?  @db.Text
+  expires_at         Int?
+  token_type         String?
+  scope              String?
+  id_token           String?  @db.Text
+  session_state      String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?   // For credentials auth
+  accounts      Account[]
+  sessions      Session[]
+  
+  // Custom relations
+  savedProperties Property[] @relation("SavedProperties")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+// Expansion Models
+model ValuationRequest {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  phone        String
+  address      String
+  postcode     String
+  propertyType String
+  bedrooms     Int
+  createdAt    DateTime @default(now())
+}
+
+model Agent {
+  id        String   @id @default(cuid())
+  name      String
+  company   String
+  address   String
+  image     String?
+  rating    Float    @default(0)
+  reviews   Int      @default(0)
+}

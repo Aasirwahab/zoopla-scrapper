@@ -1,0 +1,21 @@
+{
+  "/about/page": "app/about/page.js",
+  "/api/agents/route": "app/api/agents/route.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/api/health/route": "app/api/health/route.js",
+  "/api/register/route": "app/api/register/route.js",
+  "/api/saved/route": "app/api/saved/route.js",
+  "/api/search/route": "app/api/search/route.js",
+  "/contact/page": "app/contact/page.js",
+  "/find-agents/page": "app/find-agents/page.js",
+  "/for-sale/page": "app/for-sale/page.js",
+  "/house-prices/page": "app/house-prices/page.js",
+  "/login/page": "app/login/page.js",
+  "/new-homes/page": "app/new-homes/page.js",
+  "/page": "app/page.js",
+  "/register/page": "app/register/page.js",
+  "/saved/page": "app/saved/page.js",
+  "/scanner/page": "app/scanner/page.js",
+  "/to-rent/page": "app/to-rent/page.js",
+  "/valuation/page": "app/valuation/page.js"
+}

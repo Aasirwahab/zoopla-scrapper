@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 46, "column": 0}, "map": {"version":3,"sources":["file:///Users/navabalanraajgughan/Documents/zoopla-clone/zoopla-scrapper/app/api/health/route.ts"],"sourcesContent":["import { NextResponse } from 'next/server';\n\nexport async function GET() {\n    const BRIGHT_DATA_API_KEY = process.env.BRIGHT_DATA_API_KEY || '';\n\n    return NextResponse.json({\n        status: 'ok',\n        apiConfigured: BRIGHT_DATA_API_KEY.length > 10,\n        timestamp: new Date().toISOString()\n    });\n}\n"],"names":[],"mappings":";;;;AAAA;;AAEO,eAAe;IAClB,MAAM,sBAAsB,QAAQ,GAAG,CAAC,mBAAmB,IAAI;IAE/D,OAAO,gJAAY,CAAC,IAAI,CAAC;QACrB,QAAQ;QACR,eAAe,oBAAoB,MAAM,GAAG;QAC5C,WAAW,IAAI,OAAO,WAAW;IACrC;AACJ"}}]
+}
